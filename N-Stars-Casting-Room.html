@@ -1,0 +1,111 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Arial,Helvetica,sans-serif}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,footer{padding:18px 3vw;border-bottom:1px solid var(--rule)}footer{border-top:1px solid var(--rule);border-bottom:0}header b{font-size:28px;font-weight:1000;line-height:1;letter-spacing:-2px}small,label,footer,.mono{font:11px/1.5 monospace;letter-spacing:.06em;text-transform:uppercase}header i{background:var(--hot);color:#111;padding:4px 9px;font:11px monospace}main{max-width:1520px;margin:auto;padding:26px 3vw;display:grid;grid-template-columns:320px minmax(0,1fr);gap:3vw}h1{font:normal 54px/.94 Georgia;letter-spacing:-.06em;margin:10px 0 18px}h2{font:normal 28px/1 Georgia;margin:10px 0}p{margin:10px 0;color:var(--dim)}label{display:block;margin:11px 0 4px}button,input,textarea,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--rule);padding:10px;border-radius:4px;min-width:0}input,textarea,select{width:100%;font-size:15px}input[type=range]{padding:0;accent-color:var(--fg)}button{cursor:pointer;font-weight:600}button:hover,button:focus-visible{border-color:var(--fg)}button.on,.cta{background:var(--hot);color:#101010;border:1px solid transparent}.cta{padding:14px;width:100%;margin-top:14px}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}summary{cursor:pointer;padding:12px 0;font-weight:bold}details{border-top:1px solid var(--rule);margin-top:14px}a{color:inherit}#msg{font-size:13px;min-height:18px;overflow-wrap:anywhere}button:disabled{opacity:.4;cursor:default}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr);padding:16px;gap:20px}header{padding:15px}header b{font-size:23px}h1{font-size:43px}footer{font-size:10px}}
+</style>
+<title>N-Stars / Casting Room</title>
+<style>
+:root{--bg:#f4f2e9;--fg:#191a17;--rule:#c6c5ba;--hot:#d3fc42;--dim:#606357}
+header{background:#181917;color:white}main{grid-template-columns:300px minmax(0,1fr)}
+#deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.card{padding:18px;background:#191a18;color:#fff;border-radius:5px;overflow:hidden;position:relative}.card p{color:#c6c7be}.card small{color:var(--hot)}.card h2{font-size:36px;letter-spacing:-.04em;overflow-wrap:anywhere}
+.disc{width:100%;height:130px;display:block;margin:4px auto 12px}.bar{height:4px;background:#42433d;margin:5px 0 12px}.bar b{display:block;height:100%;background:var(--hot)}
+#score{font:normal clamp(52px,7vw,92px)/1 Georgia;letter-spacing:-.06em}
+#total{font-size:23px}#options{display:grid;gap:6px;margin:14px 0}#options button{text-align:left;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}#options button span{font-weight:400}
+#sheet{overflow:auto;padding:2px}table{border-collapse:collapse;width:100%}td,th{padding:4px;text-align:left}td input{width:70px;padding:7px}td:first-child input{width:138px}td:nth-last-child(2) input{width:145px}td select{min-width:106px;padding:7px}td button{padding:6px}th{font:11px monospace}#copy{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:16px;font:14px/1.6 monospace}#note{border-left:3px solid #101110;padding-left:13px}#flag{padding:6px 10px;background:#e6e2d6}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
+@media print{aside,details,button,#options,footer,#flag,#copy,#msg,.hideprint{display:none}main{display:block}.card,.card small,.card p{background:white;color:black}.card{border:1px solid black;break-inside:avoid}}
+</style>
+<header><b>N–STARS ✳</b><small>Management / Commercial Affairs</small><i>CASTING ROOM</i></header>
+<main><aside><small>Simulador de campaña / 02</small><h1>El reparto.</h1><p id="flag">Demo · Perfiles, tarifas y afinidades ficticias.</p>
+<label for="brand">Marca / campaña</label><input id="brand" value="Archivo 27" maxlength="64">
+<label for="brief">Entregables por perfil</label><textarea id="brief" rows="2">1 Reel + 2 Stories. Uso orgánico.</textarea>
+<div class="split"><div><label for="budget">Tope MXN sin IVA</label><input id="budget" type="number" min="0" value="85000"></div><div><label for="count">Perfiles</label><select id="count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div></div>
+<label for="category">Categoría de la marca</label><input id="category" value="fragancias">
+<label for="market">Audiencia MX mínima por perfil (%)</label><input type="number" id="market" value="35" min="0" max="100">
+<div class="row" style="margin-top:20px"><small>Prioridad creativa</small><button id="reset">Equilibrar</button></div>
+<div id="weights"></div>
+<p>Las afinidades son evaluaciones manuales de 0 a 100. Ajusta el peso de cada eje según el brief.</p>
+<button id="edit" class="cta">Editar roster ↓</button>
+<details><summary>¿Cómo se decide?</summary><p>Se prueban todas las combinaciones del tamaño pedido. Se descartan perfiles excluidos, categorías bloqueadas, audiencias por debajo del mínimo y equipos fuera de presupuesto. Los perfiles fijos deben estar presentes.</p><p>El resultado pondera 60% del promedio del equipo y 40% del mejor perfil en cada eje. Se normalizan tus prioridades. En empates gana el menor costo. El porcentaje MX funciona solo como filtro. No se estima alcance combinado, ventas ni disponibilidad real.</p></details>
+</aside>
+<section><div class="row"><small id="heading">Selección</small><button id="printBtn">Imprimir / PDF</button></div>
+<div class="row"><div id="score"></div><div><b id="total"></b><p id="left"></p></div></div>
+<div id="msg" role="status"></div><div id="deck"></div><p id="note"></p>
+<h2 class="hideprint">Otras rutas</h2><div id="options"></div>
+<details id="roster"><summary>Roster y restricciones · edición local</summary>
+<p>Precio individual en MXN por el paquete completo. En «Bloqueos» escribe categorías separadas por comas, por ejemplo alcohol, apuestas. Se compara la categoría exacta sin distinguir mayúsculas ni acentos. Revisa manualmente sinónimos y contratos.</p>
+<div id="sheet"><table><thead><tr><th>Nombre</th><th>MXN</th><th>MX %</th><th>Moda</th><th>Cultura</th><th>Deporte</th><th>Tech</th><th>Estado</th><th>Bloqueos</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="row"><button id="add">+ Perfil</button><button id="blank">Vaciar demo</button><button id="demo">Restaurar demo</button></div>
+<p>Hasta 20 perfiles. «Evaluar» indica que participa en la simulación. Solo selecciona «Fijo» si quieres forzar su inclusión.</p>
+</details>
+<details><summary>Guardar o importar sesión JSON</summary><p>El archivo incluye tarifas y restricciones. Guárdalo en privado. Al cerrar la pestaña se pierde la sesión.</p><div class="row"><button id="save">Guardar JSON</button><button id="load">Abrir JSON</button><input type="file" id="file" accept=".json" hidden></div></details>
+<details id="quote"><summary>Preparar cotización para WhatsApp</summary><p>Revisa tarifas, entregables, vigencias y autorizaciones. El texto solo se copia, nunca se envía.</p><pre id="copy"></pre><button id="copyBtn">Copiar cotización</button></details>
+</section></main><footer>N–Stars / NEOMEN Open Source · 0.1 <span>Datos locales · Los resultados son simulaciones</span></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),axes=['Moda','Cultura','Deporte','Tech'],fmt=v=>'$'+v.toLocaleString('es-MX'),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(),statusList=['Evaluar','Fijo','Excluir'];
+const examples=[['Noa',31500,68,96,84,24,51,'Evaluar','apuestas'],['Río',26000,77,58,76,94,41,'Evaluar','tabaco'],['Sasha',36000,62,95,78,62,74,'Evaluar','fragancias'],['Cruz',21000,58,60,89,37,94,'Evaluar',''],['Dani',28500,44,77,93,65,76,'Evaluar','alcohol'],['Vega',30000,84,89,58,92,30,'Evaluar',''],['Paz',17500,29,82,73,60,85,'Evaluar',''],['Mika',22000,74,78,82,56,80,'Evaluar','']];
+function requireOK(ok,m){if(!ok)throw Error(m)}
+function solve({rows,budget,count,market,category,weights}){
+ const int=(v,max=1e10)=>Number.isInteger(v)&&v>=0&&v<=max,sw=weights.reduce((a,b)=>a+b,0);
+ requireOK(Array.isArray(rows)&&rows.length<=20&&int(budget)&&int(count,5)&&count>0&&int(market,100)&&typeof category==='string'&&norm(category)&&!category.includes(','),'Revisa presupuesto, tamaño, mínimo MX y una sola categoría.');
+ requireOK(weights.length===4&&weights.every(v=>int(v,100))&&sw>0,'Activa al menos una prioridad.');
+ const seen=new Set(),pool=[],fixed=[],excluded=[];
+ for(let r of rows){
+ requireOK(Array.isArray(r)&&r.length===9&&typeof r[0]==='string'&&norm(r[0])&&!seen.has(norm(r[0]))&&int(r[1])&&r.slice(2,7).every(v=>int(v,100))&&statusList.includes(r[7])&&typeof r[8]==='string','Revisa nombres únicos, tarifas enteras, estados y porcentajes de 0 a 100.');
+ seen.add(norm(r[0]));let why=r[7]==='Excluir'?'exclusión manual':r[8].split(',').map(norm).includes(norm(category))?'categoría bloqueada':r[2]<market?'audiencia MX':'';
+ if(why){requireOK(r[7]!=='Fijo',r[0]+' es fijo pero no cumple por '+why+'.');excluded.push(r[0]+' ('+why+')')}else (r[7]==='Fijo'?fixed:pool).push(r)
+ }
+ requireOK(fixed.length<=count,'Hay más perfiles fijos que lugares.');
+ requireOK(pool.length+fixed.length>=count,'Faltan perfiles elegibles. '+excluded.join(' · '));
+ let best=[],valid=0,min=Infinity;
+ function visit(team,start,cost){
+ if(team.length===count){
+ min=Math.min(cost,min);if(cost>budget)return;valid++;
+ let score=0;for(let j=0;j<4;j++){let a=team.map(r=>r[3+j]);score+=weights[j]*(.6*a.reduce((v,x)=>v+x,0)/count+.4*Math.max(...a))}
+ score=Math.round(score/sw*1000)/1000;
+ best.push({team,cost,score});best.sort((a,b)=>b.score-a.score||a.cost-b.cost);best.length=Math.min(best.length,4);return}
+ for(let i=start;i<=pool.length-count+team.length;i++)visit([...team,pool[i]],i+1,cost+pool[i][1])
+ }
+ visit(fixed,0,fixed.reduce((s,r)=>s+r[1],0));requireOK(valid,'El equipo elegible más económico requiere '+fmt(min)+' MXN. Faltan '+fmt(min-budget)+'.');return {best,valid,excluded}
+}
+let active=0,results;
+const node=(tag,text,cls)=>{let e=document.createElement(tag);e.textContent=text??'';if(cls)e.className=cls;return e};
+function addRow(row){const tr=node('tr');row.forEach((v,i)=>{let td=node('td'),e=node(i===7?'select':'input');if(i===7)statusList.forEach(x=>e.add(new Option(x,x)));else if(i>0&&i<7){e.type='number';e.min=0;if(i>1)e.max=100}
+ e.value=v;e.setAttribute('aria-label',['Nombre','Tarifa','Audiencia MX',...axes,'Estado','Bloqueos'][i]);td.append(e);tr.append(td)});
+ let td=node('td'),del=node('button','×');del.title='Quitar perfil';del.onclick=()=>{tr.remove();change()};td.append(del);tr.append(td);$('rows').append(tr)}
+function populate(rows){$('rows').replaceChildren();rows.forEach(addRow)}
+axes.forEach((a,i)=>{let l=node('label'),e=node('input');e.type='range';e.min=0;e.max=100;e.value=[90,80,35,45][i];e.id='w'+i;l.htmlFor=e.id;l.id='l'+i;$('weights').append(l,e)});
+function data(){return {rows:[...$('rows').rows].map(tr=>[...tr.querySelectorAll('input,select')].map(e=>e.type==='number'?e.valueAsNumber:e.value.trim())),budget:$('budget').valueAsNumber,count:+$('count').value,market:$('market').valueAsNumber,category:$('category').value,weights:axes.map((_,i)=>+$('w'+i).value),brand:$('brand').value,brief:$('brief').value}}
+function paint(canvas,r){
+ const g=canvas.getContext('2d');canvas.width=500;canvas.height=260;g.translate(250,130);g.globalCompositeOperation='screen';
+ let seed=[...r[0]].reduce((n,c)=>n+c.charCodeAt(0),0);
+ for(let i=0;i<65;i++){g.beginPath();g.ellipse(Math.sin(i*.08)*42,0,32+r[3]+i*.5,14+r[4]*.5,(i+r[5])*(.015+r[6]*.00048),0,Math.PI*2);g.strokeStyle='hsla('+((seed+i)%360)+',98%,72%,.7)';g.lineWidth=1.6;g.stroke()}
+}
+function change(){active=0;draw()}
+function draw(){
+ const d=data();$('flag').textContent=JSON.stringify(d.rows)===JSON.stringify(examples)?'Demo · Perfiles, tarifas y afinidades ficticias.':'Escenario local · Verifica las cifras y permisos.';axes.forEach((a,i)=>$('l'+i).textContent=a+' / '+d.weights[i]);
+ for(const id of ['score','total','left','deck','note','options','copy','msg'])$(id).replaceChildren();
+ $('heading').textContent=d.brand+' / '+d.brief;$('copyBtn').disabled=$('printBtn').disabled=true;$('add').disabled=d.rows.length>=20;
+ try{results=solve(d)}catch(e){$('msg').textContent=e.message;return}
+ let {best,valid,excluded}=results,choice=best[active]||best[0];$('score').textContent=choice.score.toFixed(1)+' / 100';$('total').textContent=fmt(choice.cost)+' MXN + IVA';$('left').textContent=fmt(d.budget-choice.cost)+' disponibles';
+ $('msg').textContent=valid+' combinaciones viables · '+excluded.length+' perfiles fuera del cálculo';
+ for(let r of choice.team){let card=node('article','','card'),c=node('canvas','','disc');card.append(node('small','MX '+r[2]+'% / '+r[7]),c,node('h2',r[0]),node('p',fmt(r[1])+' MXN'));paint(c,r);
+ axes.forEach((a,j)=>{let bar=node('div','','bar'),fill=node('b');fill.style.width=r[3+j]+'%';bar.append(fill);card.append(node('small',a+' · '+r[3+j]),bar)});$('deck').append(card)}
+ let leads=axes.map((a,j)=>{let lead=choice.team.reduce((u,v)=>u[j+3]>=v[j+3]?u:v);return a+' · '+lead[0]+' ('+lead[3+j]+')'});$('note').textContent='Mayor afinidad por eje — '+leads.join(' / ')+(excluded.length?'. Fuera del cálculo — '+excluded.join(', '):'');
+ best.forEach((b,i)=>{let e=node('button',(i+1)+' / '+b.team.map(r=>r[0]).join(' + '),i===active?'on':'');e.append(node('span',b.score.toFixed(1)+' pts · '+fmt(b.cost)));e.onclick=()=>{active=i;draw()};$('options').append(e)});
+ $('copy').textContent=choice.team.map(r=>r[0]).join(' + ')+' x '+d.brand+'\n\n• Por talento — '+d.brief+'\n\nCotización: '+fmt(choice.cost)+' + IVA';$('copyBtn').disabled=!d.brand.trim()||!d.brief.trim();$('printBtn').disabled=false
+}
+document.addEventListener('input',e=>{if(e.target.type!=='file')change()});$('printBtn').onclick=()=>window.print();
+$('reset').onclick=()=>{axes.forEach((_,i)=>$('w'+i).value=50);change()};
+$('edit').onclick=()=>{$('roster').open=true;$('roster').scrollIntoView()};$('add').onclick=()=>{addRow(['',0,0,0,0,0,0,'Evaluar','']);change()};
+$('demo').onclick=()=>{if(confirm('¿Restaurar el escenario de ejemplo?'))location.reload()};
+$('blank').onclick=()=>{if(confirm('¿Vaciar los perfiles actuales?')){populate([]);change()}};
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('copy').textContent);$('msg').textContent='Cotización copiada.'}catch{let r=document.createRange();r.selectNodeContents($('copy'));getSelection().removeAllRanges();getSelection().addRange(r);$('msg').textContent='Texto seleccionado. Usa ⌘C o Ctrl+C.'}};
+$('save').onclick=()=>{const d=data();if(d.rows.some(r=>r.slice(1,7).some(v=>!Number.isFinite(v)))||!Number.isFinite(d.budget)||!Number.isFinite(d.market))return alert('Completa los valores numéricos.');let a=node('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='N-Stars-privado.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('load').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.value='';try{if(f.size>200000)throw Error();let d=JSON.parse(await f.text());if(!Array.isArray(d.rows)||d.rows.length>20||d.rows.some(r=>!Array.isArray(r)||r.length!==9||!statusList.includes(r[7])||r.some(v=>!['string','number'].includes(typeof v)))||!Array.isArray(d.weights)||d.weights.length!==4||!['category','brand','brief'].every(k=>typeof d[k]==='string')||![d.budget,d.market,d.count,...d.weights].every(Number.isFinite))throw Error();if(!confirm('¿Reemplazar tu sesión por el archivo local?'))return;
+ populate(d.rows);for(let k of ['budget','count','market','category','brand','brief'])$(k).value=d[k];d.weights.forEach((w,i)=>$('w'+i).value=w);change()}catch{alert('Elige un JSON exportado por Casting Room.')}};
+populate(examples);draw();
+</script></html>

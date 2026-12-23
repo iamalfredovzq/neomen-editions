@@ -1,0 +1,94 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Arial,Helvetica,sans-serif}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,footer{padding:18px 3vw;border-bottom:1px solid var(--rule)}footer{border-top:1px solid var(--rule);border-bottom:0}header b{font-size:28px;font-weight:1000;line-height:1;letter-spacing:-2px}small,label,footer,.mono{font:11px/1.5 monospace;letter-spacing:.06em;text-transform:uppercase}header i{background:var(--hot);color:#111;padding:4px 9px;font:11px monospace}main{max-width:1520px;margin:auto;padding:26px 3vw;display:grid;grid-template-columns:320px minmax(0,1fr);gap:3vw}h1{font:normal 54px/.94 Georgia;letter-spacing:-.06em;margin:10px 0 18px}h2{font:normal 28px/1 Georgia;margin:10px 0}p{margin:10px 0;color:var(--dim)}label{display:block;margin:11px 0 4px}button,input,textarea,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--rule);padding:10px;border-radius:4px;min-width:0}input,textarea,select{width:100%;font-size:15px}input[type=range]{padding:0;accent-color:var(--fg)}button{cursor:pointer;font-weight:600}button:hover,button:focus-visible{border-color:var(--fg)}button.on,.cta{background:var(--hot);color:#101010;border:1px solid transparent}.cta{padding:14px;width:100%;margin-top:14px}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}summary{cursor:pointer;padding:12px 0;font-weight:bold}details{border-top:1px solid var(--rule);margin-top:14px}a{color:inherit}#msg{font-size:13px;min-height:18px;overflow-wrap:anywhere}button:disabled{opacity:.4;cursor:default}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr);padding:16px;gap:20px}header{padding:15px}header b{font-size:23px}h1{font-size:43px}footer{font-size:10px}}
+</style>
+<title>NEOMEN / Cover Lab</title>
+<style>
+:root{--bg:#171817;--fg:#f4f3ec;--rule:#424342;--hot:#ff6241;--dim:#b0b1ac}
+.stage{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);place-items:center;background-color:#242524;background-image:radial-gradient(#454642 0.8px,transparent 1px);background-size:14px 14px;padding:28px;min-width:0;position:sticky;top:10px;align-self:start;height:calc(100vh - 120px);min-height:500px}
+canvas{display:block;box-shadow:0 14px 34px #0006;max-width:100%;max-height:100%;width:auto;height:auto;touch-action:none;cursor:grab}
+#colors button{height:33px;width:21%;border-radius:0}#colors .on{outline:1px solid white;outline-offset:3px}
+@media(max-width:800px){.stage{grid-row:1;position:static;min-height:0;height:52svh;padding:12px}canvas{max-height:47svh}}
+</style>
+<header><b>NEOMEN</b><small>Laboratorio editorial / 01</small><i>COVER LAB</i></header>
+<main><section><small>Dirección de arte &nbsp; ✳ &nbsp; 001</small><h1>La portada.</h1>
+<div class="row"><button id="surprise">✳ Otra escultura</button><button id="pick">＋ Tu foto</button></div><input id="photo" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<p id="msg" role="status">Elige una escultura o carga una foto propia. Arrastra la foto sobre la portada para encuadrarla.</p>
+<div class="split"><div><label for="format">Lienzo</label><select id="format"><option value="1350">Feed · 4:5</option><option value="1920">Story · 9:16</option><option value="1080">Cuadrado · 1:1</option></select></div><div><label for="style">Composición</label><select id="style"><option>Manifiesto</option><option>Archivo</option><option>Margen</option></select></div></div>
+<label for="title">Titular · / separa hasta 3 líneas</label><input id="title" value="¿QUIÉN DICTA / LA MODA?" maxlength="84">
+<label for="sub">Bajada</label><input id="sub" value="EL NUEVO PODER DEL GUSTO" maxlength="68">
+<div class="split"><div><label for="issue">Edición</label><input id="issue" value="Nº 01 / 2027" maxlength="26"></div><div><label for="credit">Crédito</label><input id="credit" value="NEOMEN STUDIO" maxlength="36"></div></div>
+<label>Paleta</label><div id="colors" class="row"></div>
+<div id="art"><label for="seed">Forma · semilla</label><input type="number" id="seed" value="17" min="1" max="9999"></div>
+<div id="crop" hidden><label for="zoom">Acercamiento</label><input id="zoom" type="range" min="1" max="4" step=".01" value="1"><label for="tone">Tratamiento</label><select id="tone"><option>Original</option><option>Blanco y negro</option><option>Duotono</option></select><button id="remove">Quitar foto</button></div>
+<button class="cta" id="save">Descargar portada PNG ↓</button><button class="cta" id="series" style="background:#ecebe4">Descargar las tres composiciones ↓</button>
+</section><div class="stage"><canvas id="cover" width="1080" height="1350" aria-label="Vista previa de portada"></canvas></div></main>
+<footer>NEOMEN OPEN SOURCE / 0.1 &nbsp; · &nbsp; Procesamiento local <span>Sin almacenamiento · Guarda antes de salir</span></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),cover=$('cover'),ctx=cover.getContext('2d'),W=1080;
+const palettes=[['#fc4926','#101110','#fff4d9'],['#ded8c9','#10101c','#003afe'],['#172cd4','#f7edda','#fd7943'],['#161715','#e3ff45','#f9efde']];
+let pal=0,img=null,dx=0,dy=0,drag=null,frame=0,cache='',layer=document.createElement('canvas');
+function label(c,txt,x,y,w,size,color,font='bold Arial',align='left'){
+ c.save();c.fillStyle=color;c.textAlign=align;c.font=font.replace(' ',' '+size+'px ');c.fillText(txt,x,y,w);c.restore()
+}
+function sculpture(c,h,s,bg,ink,light){
+ c.fillStyle=bg;c.fillRect(0,0,W,h);
+ let circles=[],rad=h<1200?255:300,rot=s*.71,cos=Math.cos,sin=Math.sin;
+ for(let n=0;n<1300;n++){
+  let t=n/1300*2*Math.PI,b=(3+s%4)*t+s,a=2*t+rot,r=rad*(1+.43*cos(b)),x=r*cos(a),y=r*sin(a),z=rad*.67*sin(b),yy=y*cos(.55)+z*sin(.55),zz=z*cos(.55)-y*sin(.55);
+  circles.push([540+x*cos(rot)-yy*sin(rot),h*.47+(x*sin(rot)+yy*cos(rot))*1.04,zz,rad*(.32+.1*sin(5*t+s)),n])
+ }
+ circles.sort((a,b)=>a[2]-b[2]);
+ for(const [x,y,z,r,n] of circles){
+  let g=c.createLinearGradient(x-r,y-r*.5,x+r,y+r*.5);
+  [ink,light,ink,bg,light,ink].forEach((color,i)=>g.addColorStop([0,.19,.36,.61,.81,1][i],color));
+  c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=g;c.fill();c.fillStyle='rgba(0,0,0,'+Math.max(0,.17-z/2300)+')';c.fill();
+  if(n%5===0){c.strokeStyle=ink;c.lineWidth=1.6;c.stroke()}
+ }
+}
+function draw(style=$('style').selectedIndex){
+ const H=+$('format').value;if(cover.height!==H)cover.height=H;
+ const [bg,ink,accent]=palettes[pal],c=ctx,s=Math.max(1,Math.min(9999,Math.round(+$('seed').value||1)));
+ const key=[H,pal,s,dx,dy,$('zoom').value,$('tone').selectedIndex,!!img].join('|');
+ if(cache!==key){
+ layer.width=W;layer.height=H;let g=layer.getContext('2d');
+ if(!img)sculpture(g,H,s,bg,ink,accent);
+ else{
+ let factor=Math.max(W/img.width,H/img.height)*+$('zoom').value,w=img.width*factor,h=img.height*factor;
+ dx=Math.min((w-W)/2,Math.max((W-w)/2,dx));dy=Math.min((h-H)/2,Math.max((H-h)/2,dy));
+ g.fillStyle=bg;g.fillRect(0,0,W,H);if($('tone').selectedIndex)g.filter='grayscale(100%) contrast(110%)';
+ g.drawImage(img,(W-w)/2+dx,(H-h)/2+dy,w,h);g.filter='none';
+ if($('tone').selectedIndex===2){g.globalCompositeOperation='multiply';g.fillStyle=pal===3?ink:bg;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
+ let shade=g.createLinearGradient(0,0,0,H);shade.addColorStop(0,'#0009');shade.addColorStop(.32,'#0000');shade.addColorStop(.57,'#0000');shade.addColorStop(1,'#000e');g.fillStyle=shade;g.fillRect(0,0,W,H)
+ }cache=key}
+ c.drawImage(layer,0,0);let fg=img?'#fff':ink;
+ const text=$('title').value.split('/').map(x=>x.trim()).filter(Boolean).reduce((a,t,i)=>{if(i<3)a.push(t);else a[2]+=" "+t;return a},[]),low=H-136,step=Math.min(157,H*.32/Math.max(1,text.length)),x=style===2?178:42;
+ if(style===2){c.fillStyle=ink;c.fillRect(0,0,142,H);c.save();c.translate(108,H-38);c.rotate(-Math.PI/2);label(c,'NEOMEN',0,0,H-80,125,bg,'900 Arial');c.restore()}
+ else if(style===0){c.save();c.letterSpacing='-13px';label(c,'NEOMEN',30,195,1020,244,fg,'1000 Arial');c.restore()}
+ else{c.fillStyle=bg;c.fillRect(36,35,1008,126);label(c,'NEOMEN',58,132,580,109,ink,'900 Arial');label(c,'N / VISUAL INDEX',1020,114,345,31,ink,'bold monospace','right')}
+ label(c,$('issue').value,x,style===2?68:style===1?208:244,490,28,fg,'bold monospace');
+ label(c,'MÉXICO  +  '+String(s).padStart(4,'0'),1036,style===2?68:style===1?208:244,375,26,fg,'bold monospace','right');
+ if(style===1){c.fillStyle=bg;c.fillRect(34,low-text.length*step-6,1012,text.length*step+35)}
+ text.forEach((t,i)=>label(c,t,style===1?56:x,low-(text.length-1-i)*step,style===1?960:1035-x,step*.99,style===1?ink:fg,style===1?'italic Georgia':'900 Arial'));
+ c.fillStyle=fg;c.fillRect(x,H-92,1036-x,2);
+ label(c,$('sub').value,x,H-44,style===2?500:620,29,fg,'bold Arial');
+ label(c,$('credit').value,1036,H-44,310,23,fg,'normal monospace','right');
+ $('save').textContent='Descargar PNG · 1080 × '+H+' ↓'
+}
+function update(){cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>draw())}
+palettes.forEach((p,i)=>{let b=document.createElement('button');b.style.background=p[0];b.title=['Bermellón','Hueso','Cobalto','Ácido'][i];b.setAttribute('aria-label',b.title);b.className=i?'':'on';b.onclick=()=>{pal=i;[...$('colors').children].forEach((el,k)=>el.className=i===k?'on':'');update()};$('colors').append(b)});
+for(let e of document.querySelectorAll('input:not([type=file]),select'))e.oninput=update;
+function switchImage(next){img=next;dx=dy=0;cache='';$('zoom').value=1;$('crop').hidden=!img;$('art').hidden=!!img;$('msg').textContent=img?'Arrastra la foto para ajustar el encuadre. La imagen se procesa en tu dispositivo.':'Escultura local. La misma semilla y paleta reproducen la forma.';update()}
+$('surprise').onclick=()=>{$('seed').value=1+Math.floor(Math.random()*9999);switchImage(null)};
+$('remove').onclick=()=>switchImage(null);$('pick').onclick=()=>$('photo').click();
+$('photo').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.value='';let u=URL.createObjectURL(f);try{if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>24000000)throw Error();let pic=new Image();pic.src=u;await pic.decode();switchImage(pic)}catch{$('msg').textContent='Usa un JPG, PNG o WebP de hasta 24 MB.'}finally{URL.revokeObjectURL(u)}};
+cover.onpointerdown=e=>{if(img){drag=[e.clientX,e.clientY,dx,dy];cover.setPointerCapture(e.pointerId)}};
+cover.onpointermove=e=>{if(drag){let r=W/cover.getBoundingClientRect().width;dx=drag[2]+(e.clientX-drag[0])*r;dy=drag[3]+(e.clientY-drag[1])*r;update()}};
+cover.onlostpointercapture=cover.onpointercancel=()=>drag=null;
+function save(canvas,name){canvas.toBlob(blob=>{if(!blob)return;let link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name+'.png';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)})}
+$('save').onclick=()=>{draw();save(cover,'NEOMEN-'+$('seed').value)};
+$('series').onclick=()=>{let strip=document.createElement('canvas');strip.width=3240;strip.height=+$('format').value;for(let i=0;i<3;i++){draw(i);strip.getContext('2d').drawImage(cover,W*i,0)}draw();save(strip,'NEOMEN-pruebas')};draw();
+</script></html>

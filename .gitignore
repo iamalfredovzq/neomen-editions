@@ -1,0 +1,8 @@
+*.json
+*.jpg
+*.png
+.env*
+*.webp
+*.csv
+*.pdf
+.DS_Store
