@@ -1,0 +1,14 @@
+name: Editions checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check exclusions, constraints and scoring
+        run: node test.cjs
+      - name: Verify casting and canvas exports in Chrome
+        run: bash browser-test.sh
